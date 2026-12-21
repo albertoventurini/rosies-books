@@ -129,26 +129,23 @@ class JooqShelfCatalog implements ShelfCatalog {
                 .and(USER_EDITION.STATE.eq(shelf.persistedState()))
                 .and(extraCondition))
         .orderBy(ordering(shelf))
-        .fetch(
-            row -> {
-              UUID userEditionId = row.get(USER_EDITION.ID);
-              boolean authorsOverridden =
-                  Boolean.TRUE.equals(
-                      row.get(USER_EDITION_METADATA_OVERRIDE.AUTHORS_IS_OVERRIDDEN));
-              return new ShelfBook(
-                  new com.albertoventurini.rosiesbooks.library.internal.UserEditionId(
-                      userEditionId),
-                  row.get(effectiveTitle),
-                  authorsOverridden
-                      ? overriddenAuthors(owner, shelf, userEditionId)
-                      : canonicalAuthors(owner, shelf, userEditionId),
-                  readingState(
-                      row.get(USER_EDITION.STATE),
-                      row.get(USER_EDITION.STARTED_ON),
-                      row.get(USER_EDITION.FINISHED_ON)),
-                  row.get(USER_EDITION.CREATED_AT).toInstant(),
-                  row.get(COVER_ASSET.SHA256));
-            });
+        .fetch(row -> {
+          UUID userEditionId = row.get(USER_EDITION.ID);
+          boolean authorsOverridden =
+              Boolean.TRUE.equals(row.get(USER_EDITION_METADATA_OVERRIDE.AUTHORS_IS_OVERRIDDEN));
+          return new ShelfBook(
+              new com.albertoventurini.rosiesbooks.library.internal.UserEditionId(userEditionId),
+              row.get(effectiveTitle),
+              authorsOverridden
+                  ? overriddenAuthors(owner, shelf, userEditionId)
+                  : canonicalAuthors(owner, shelf, userEditionId),
+              readingState(
+                  row.get(USER_EDITION.STATE),
+                  row.get(USER_EDITION.STARTED_ON),
+                  row.get(USER_EDITION.FINISHED_ON)),
+              row.get(USER_EDITION.CREATED_AT).toInstant(),
+              row.get(COVER_ASSET.SHA256));
+        });
   }
 
   private static Condition searchCondition(ShelfSearch query) {

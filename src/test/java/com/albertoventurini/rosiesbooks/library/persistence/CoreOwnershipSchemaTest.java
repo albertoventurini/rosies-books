@@ -62,13 +62,12 @@ class CoreOwnershipSchemaTest {
                order by ordinal_position
               """,
               entry.getKey())
-          .forEach(
-              row ->
-                  liveColumns.put(
-                      row.get("column_name", String.class),
-                      new ColumnShape(
-                          databaseKind(row.get("data_type", String.class)),
-                          "YES".equals(row.get("is_nullable", String.class)))));
+          .forEach(row ->
+              liveColumns.put(
+                  row.get("column_name", String.class),
+                  new ColumnShape(
+                      databaseKind(row.get("data_type", String.class)),
+                      "YES".equals(row.get("is_nullable", String.class)))));
       assertEquals(liveColumns, generatedColumns, entry.getKey());
     }
 

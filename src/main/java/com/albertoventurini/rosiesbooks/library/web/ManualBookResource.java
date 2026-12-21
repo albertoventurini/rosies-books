@@ -150,9 +150,8 @@ class ManualBookResource {
   private CurrentUser requireCurrentUser() {
     return currentUsers
         .currentUser()
-        .orElseThrow(
-            () ->
-                new WebApplicationException(Response.status(Response.Status.UNAUTHORIZED).build()));
+        .orElseThrow(() ->
+            new WebApplicationException(Response.status(Response.Status.UNAUTHORIZED).build()));
   }
 
   private static Response ok(CurrentUser owner, ManualBookForm form) {

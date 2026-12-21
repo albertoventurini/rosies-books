@@ -69,37 +69,36 @@ public class JooqBookDetailCatalog implements BookDetailCatalog {
         .leftJoin(COVER_ASSET)
         .on(COVER_ASSET.ID.eq(EDITION.COVER_ASSET_ID))
         .where(USER_EDITION.ID.eq(id.value()).and(USER_EDITION.USER_ID.eq(owner.id().value())))
-        .fetchOptional(
-            row -> {
-              EditionMetadata canonical =
-                  new EditionMetadata(
-                      row.get(EDITION.TITLE),
-                      Optional.ofNullable(row.get(EDITION.SUBTITLE)),
-                      authors(row.get(EDITION.ID)),
-                      Optional.ofNullable(row.get(EDITION.FORMAT)),
-                      Optional.ofNullable(row.get(EDITION.ISBN_10)).map(Isbn10::parse),
-                      Optional.ofNullable(row.get(EDITION.ISBN_13)).map(Isbn13::parse),
-                      Optional.ofNullable(row.get(EDITION.PUBLISHER)),
-                      publicationDate(row),
-                      Optional.ofNullable(row.get(EDITION.PAGE_COUNT)),
-                      Optional.ofNullable(row.get(EDITION.LANGUAGE)),
-                      Optional.ofNullable(row.get(EDITION.DESCRIPTION)));
-              EditionMetadata metadata =
-                  EffectiveMetadataResolver.resolve(
-                      canonical, overrides.find(owner, id).orElse(MetadataOverrides.none()));
-              ReadingState state =
-                  state(
-                      row.get(USER_EDITION.STATE),
-                      row.get(USER_EDITION.STARTED_ON),
-                      row.get(USER_EDITION.FINISHED_ON));
-              return new BookDetail(
-                  metadata,
-                  state,
-                  row.get(USER_EDITION.PRIVATE_NOTES),
-                  shelf(row.get(USER_EDITION.STATE)),
-                  row.get(COVER_ASSET.SHA256),
-                  row.get(COVER_ASSET.SHA256) == null && row.get(EDITION.ISBN_13) != null);
-            });
+        .fetchOptional(row -> {
+          EditionMetadata canonical =
+              new EditionMetadata(
+                  row.get(EDITION.TITLE),
+                  Optional.ofNullable(row.get(EDITION.SUBTITLE)),
+                  authors(row.get(EDITION.ID)),
+                  Optional.ofNullable(row.get(EDITION.FORMAT)),
+                  Optional.ofNullable(row.get(EDITION.ISBN_10)).map(Isbn10::parse),
+                  Optional.ofNullable(row.get(EDITION.ISBN_13)).map(Isbn13::parse),
+                  Optional.ofNullable(row.get(EDITION.PUBLISHER)),
+                  publicationDate(row),
+                  Optional.ofNullable(row.get(EDITION.PAGE_COUNT)),
+                  Optional.ofNullable(row.get(EDITION.LANGUAGE)),
+                  Optional.ofNullable(row.get(EDITION.DESCRIPTION)));
+          EditionMetadata metadata =
+              EffectiveMetadataResolver.resolve(
+                  canonical, overrides.find(owner, id).orElse(MetadataOverrides.none()));
+          ReadingState state =
+              state(
+                  row.get(USER_EDITION.STATE),
+                  row.get(USER_EDITION.STARTED_ON),
+                  row.get(USER_EDITION.FINISHED_ON));
+          return new BookDetail(
+              metadata,
+              state,
+              row.get(USER_EDITION.PRIVATE_NOTES),
+              shelf(row.get(USER_EDITION.STATE)),
+              row.get(COVER_ASSET.SHA256),
+              row.get(COVER_ASSET.SHA256) == null && row.get(EDITION.ISBN_13) != null);
+        });
   }
 
   @Override

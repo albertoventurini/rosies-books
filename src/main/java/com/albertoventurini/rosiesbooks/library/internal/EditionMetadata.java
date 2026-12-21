@@ -52,10 +52,9 @@ public record EditionMetadata(
     requireOptionalLength(language, EditionMetadataLimits.SHORT_TEXT, "Edition language");
     requireOptionalLength(description, EditionMetadataLimits.DESCRIPTION, "Edition description");
     if (pageCount
-        .filter(
-            value ->
-                value < EditionMetadataLimits.MIN_PAGE_COUNT
-                    || value > EditionMetadataLimits.MAX_PAGE_COUNT)
+        .filter(value ->
+            value < EditionMetadataLimits.MIN_PAGE_COUNT
+                || value > EditionMetadataLimits.MAX_PAGE_COUNT)
         .isPresent()) {
       throw new IllegalArgumentException("Edition page count must be between 1 and 1000000");
     }

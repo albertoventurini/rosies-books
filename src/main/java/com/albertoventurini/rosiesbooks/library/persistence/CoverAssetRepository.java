@@ -70,17 +70,16 @@ class CoverAssetRepository {
             COVER_ASSET.FETCHED_AT)
         .from(COVER_ASSET)
         .where(COVER_ASSET.ID.eq(id))
-        .fetchOptional(
-            record ->
-                new CoverAsset(
-                    record.value1(),
-                    record.value2(),
-                    record.value3(),
-                    record.value4(),
-                    record.value5(),
-                    record.value6(),
-                    record.value7(),
-                    record.value8() == null ? null : record.value8().toInstant()));
+        .fetchOptional(record ->
+            new CoverAsset(
+                record.value1(),
+                record.value2(),
+                record.value3(),
+                record.value4(),
+                record.value5(),
+                record.value6(),
+                record.value7(),
+                record.value8() == null ? null : record.value8().toInstant()));
   }
 
   Optional<CoverAsset> findByHash(String hash) {
@@ -95,17 +94,16 @@ class CoverAssetRepository {
             COVER_ASSET.FETCHED_AT)
         .from(COVER_ASSET)
         .where(COVER_ASSET.SHA256.eq(hash))
-        .fetchOptional(
-            record ->
-                new CoverAsset(
-                    record.value1(),
-                    record.value2(),
-                    record.value3(),
-                    record.value4(),
-                    record.value5(),
-                    record.value6(),
-                    record.value7(),
-                    record.value8() == null ? null : record.value8().toInstant()));
+        .fetchOptional(record ->
+            new CoverAsset(
+                record.value1(),
+                record.value2(),
+                record.value3(),
+                record.value4(),
+                record.value5(),
+                record.value6(),
+                record.value7(),
+                record.value8() == null ? null : record.value8().toInstant()));
   }
 
   private static String sha256(byte[] content) {

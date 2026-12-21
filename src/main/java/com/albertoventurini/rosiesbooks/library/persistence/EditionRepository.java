@@ -72,33 +72,32 @@ class EditionRepository {
   Optional<Edition> find(EditionId id) {
     return dsl.selectFrom(EDITION)
         .where(EDITION.ID.eq(id.value()))
-        .fetchOptional(
-            row ->
-                new Edition(
-                    new EditionId(row.get(EDITION.ID)),
-                    canonicalIsbns(row.get(EDITION.ISBN_10), row.get(EDITION.ISBN_13)),
-                    row.get(EDITION.PROVIDER_NAME),
-                    row.get(EDITION.PROVIDER_EDITION_ID),
-                    row.get(EDITION.TITLE),
-                    row.get(EDITION.SUBTITLE),
-                    dsl.select(EDITION_AUTHOR.NAME)
-                        .from(EDITION_AUTHOR)
-                        .where(EDITION_AUTHOR.EDITION_ID.eq(id.value()))
-                        .orderBy(EDITION_AUTHOR.POSITION)
-                        .fetch(EDITION_AUTHOR.NAME),
-                    row.get(EDITION.FORMAT),
-                    row.get(EDITION.PUBLISHER),
-                    new PartialPublicationDate(
-                        row.get(EDITION.PUBLICATION_YEAR),
-                        row.get(EDITION.PUBLICATION_MONTH),
-                        row.get(EDITION.PUBLICATION_DAY)),
-                    row.get(EDITION.PAGE_COUNT),
-                    row.get(EDITION.LANGUAGE),
-                    row.get(EDITION.DESCRIPTION),
-                    row.get(EDITION.COVER_ASSET_ID),
-                    MetadataOrigin.valueOf(row.get(EDITION.METADATA_ORIGIN)),
-                    instant(row.get(EDITION.CREATED_AT)),
-                    instant(row.get(EDITION.UPDATED_AT))));
+        .fetchOptional(row ->
+            new Edition(
+                new EditionId(row.get(EDITION.ID)),
+                canonicalIsbns(row.get(EDITION.ISBN_10), row.get(EDITION.ISBN_13)),
+                row.get(EDITION.PROVIDER_NAME),
+                row.get(EDITION.PROVIDER_EDITION_ID),
+                row.get(EDITION.TITLE),
+                row.get(EDITION.SUBTITLE),
+                dsl.select(EDITION_AUTHOR.NAME)
+                    .from(EDITION_AUTHOR)
+                    .where(EDITION_AUTHOR.EDITION_ID.eq(id.value()))
+                    .orderBy(EDITION_AUTHOR.POSITION)
+                    .fetch(EDITION_AUTHOR.NAME),
+                row.get(EDITION.FORMAT),
+                row.get(EDITION.PUBLISHER),
+                new PartialPublicationDate(
+                    row.get(EDITION.PUBLICATION_YEAR),
+                    row.get(EDITION.PUBLICATION_MONTH),
+                    row.get(EDITION.PUBLICATION_DAY)),
+                row.get(EDITION.PAGE_COUNT),
+                row.get(EDITION.LANGUAGE),
+                row.get(EDITION.DESCRIPTION),
+                row.get(EDITION.COVER_ASSET_ID),
+                MetadataOrigin.valueOf(row.get(EDITION.METADATA_ORIGIN)),
+                instant(row.get(EDITION.CREATED_AT)),
+                instant(row.get(EDITION.UPDATED_AT))));
   }
 
   Optional<Edition> findByIsbn(Isbn10 isbn) {

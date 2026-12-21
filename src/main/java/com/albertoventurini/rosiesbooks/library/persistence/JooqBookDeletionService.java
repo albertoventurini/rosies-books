@@ -32,13 +32,12 @@ class JooqBookDeletionService implements BookDeletionService {
             USER_EDITION.VERSION)
         .from(USER_EDITION)
         .where(USER_EDITION.USER_ID.eq(owner.id().value()).and(USER_EDITION.ID.eq(userEditionId)))
-        .fetchOptional(
-            row ->
-                new DeletionBook(
-                    row.get(USER_EDITION.ID),
-                    row.get(USER_EDITION.EFFECTIVE_TITLE_SEARCH),
-                    DeletionShelf.valueOf(row.get(USER_EDITION.STATE)),
-                    row.get(USER_EDITION.VERSION)));
+        .fetchOptional(row ->
+            new DeletionBook(
+                row.get(USER_EDITION.ID),
+                row.get(USER_EDITION.EFFECTIVE_TITLE_SEARCH),
+                DeletionShelf.valueOf(row.get(USER_EDITION.STATE)),
+                row.get(USER_EDITION.VERSION)));
   }
 
   @Override

@@ -122,21 +122,18 @@ public class CoverFetchTaskService {
         .limit(1)
         .forUpdate()
         .skipLocked()
-        .fetchOptional(
-            row ->
-                new Claim(
-                    row.get(COVER_FETCH_TASK.ID), row.get(EDITION.ID), row.get(EDITION.ISBN_13)))
-        .map(
-            claim -> {
-              transactional
-                  .update(COVER_FETCH_TASK)
-                  .set(COVER_FETCH_TASK.STATUS, "PROCESSING")
-                  .set(COVER_FETCH_TASK.ATTEMPT_COUNT, COVER_FETCH_TASK.ATTEMPT_COUNT.plus(1))
-                  .set(COVER_FETCH_TASK.LEASE_UNTIL, utc(now.plusSeconds(30)))
-                  .where(COVER_FETCH_TASK.ID.eq(claim.taskId()))
-                  .execute();
-              return claim;
-            });
+        .fetchOptional(row ->
+            new Claim(row.get(COVER_FETCH_TASK.ID), row.get(EDITION.ID), row.get(EDITION.ISBN_13)))
+        .map(claim -> {
+          transactional
+              .update(COVER_FETCH_TASK)
+              .set(COVER_FETCH_TASK.STATUS, "PROCESSING")
+              .set(COVER_FETCH_TASK.ATTEMPT_COUNT, COVER_FETCH_TASK.ATTEMPT_COUNT.plus(1))
+              .set(COVER_FETCH_TASK.LEASE_UNTIL, utc(now.plusSeconds(30)))
+              .where(COVER_FETCH_TASK.ID.eq(claim.taskId()))
+              .execute();
+          return claim;
+        });
   }
 
   private void process(Claim claim) {

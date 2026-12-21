@@ -74,18 +74,17 @@ class UserEditionRepository {
   Optional<UserEdition> find(CurrentUser owner, UserEditionId id) {
     return dsl.selectFrom(USER_EDITION)
         .where(USER_EDITION.USER_ID.eq(owner.id().value()).and(USER_EDITION.ID.eq(id.value())))
-        .fetchOptional(
-            row ->
-                new UserEdition(
-                    new UserEditionId(row.get(USER_EDITION.ID)),
-                    new EditionId(row.get(USER_EDITION.EDITION_ID)),
-                    readingState(
-                        row.get(USER_EDITION.STATE),
-                        row.get(USER_EDITION.STARTED_ON),
-                        row.get(USER_EDITION.FINISHED_ON)),
-                    row.get(USER_EDITION.PRIVATE_NOTES),
-                    instant(row.get(USER_EDITION.CREATED_AT)),
-                    instant(row.get(USER_EDITION.UPDATED_AT))));
+        .fetchOptional(row ->
+            new UserEdition(
+                new UserEditionId(row.get(USER_EDITION.ID)),
+                new EditionId(row.get(USER_EDITION.EDITION_ID)),
+                readingState(
+                    row.get(USER_EDITION.STATE),
+                    row.get(USER_EDITION.STARTED_ON),
+                    row.get(USER_EDITION.FINISHED_ON)),
+                row.get(USER_EDITION.PRIVATE_NOTES),
+                instant(row.get(USER_EDITION.CREATED_AT)),
+                instant(row.get(USER_EDITION.UPDATED_AT))));
   }
 
   Optional<EditionId> findEditionId(CurrentUser owner, UserEditionId id) {

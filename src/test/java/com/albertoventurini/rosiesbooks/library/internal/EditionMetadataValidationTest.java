@@ -34,13 +34,9 @@ class EditionMetadataValidationTest {
     assertThrows(
         IllegalArgumentException.class,
         () -> metadata("Title", List.of("Author"), Optional.empty(), Optional.of(1_000_001)));
-    assertDoesNotThrow(
-        () ->
-            metadata(
-                "t".repeat(500),
-                List.of("a".repeat(300)),
-                Optional.empty(),
-                Optional.of(1_000_000)));
+    assertDoesNotThrow(() ->
+        metadata(
+            "t".repeat(500), List.of("a".repeat(300)), Optional.empty(), Optional.of(1_000_000)));
   }
 
   private static EditionMetadata metadata(String title, List<String> authors) {

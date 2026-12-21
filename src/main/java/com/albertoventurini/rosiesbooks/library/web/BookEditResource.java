@@ -355,9 +355,8 @@ class BookEditResource {
   private CurrentUser requireCurrentUser() {
     return currentUsers
         .currentUser()
-        .orElseThrow(
-            () ->
-                new WebApplicationException(Response.status(Response.Status.UNAUTHORIZED).build()));
+        .orElseThrow(() ->
+            new WebApplicationException(Response.status(Response.Status.UNAUTHORIZED).build()));
   }
 
   private static UserEditionId parse(String raw) {

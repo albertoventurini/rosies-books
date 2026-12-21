@@ -147,68 +147,64 @@ class MetadataOverrideRepository {
                 .USER_ID
                 .eq(owner.id().value())
                 .and(USER_EDITION.ID.eq(userEditionId.value())))
-        .fetchOptional(
-            row -> {
-              boolean authorsOverridden =
-                  row.get(USER_EDITION_METADATA_OVERRIDE.AUTHORS_IS_OVERRIDDEN);
-              List<String> authors =
-                  authorsOverridden
-                      ? dsl.select(USER_EDITION_AUTHOR_OVERRIDE.NAME)
-                          .from(USER_EDITION_AUTHOR_OVERRIDE)
-                          .join(USER_EDITION)
-                          .on(USER_EDITION.ID.eq(USER_EDITION_AUTHOR_OVERRIDE.USER_EDITION_ID))
-                          .where(
-                              USER_EDITION
-                                  .USER_ID
-                                  .eq(owner.id().value())
-                                  .and(USER_EDITION.ID.eq(userEditionId.value())))
-                          .orderBy(USER_EDITION_AUTHOR_OVERRIDE.POSITION)
-                          .fetch(USER_EDITION_AUTHOR_OVERRIDE.NAME)
-                      : null;
-              Integer year = row.get(USER_EDITION_METADATA_OVERRIDE.PUBLICATION_YEAR_VALUE);
-              Integer month = row.get(USER_EDITION_METADATA_OVERRIDE.PUBLICATION_MONTH_VALUE);
-              Integer day = row.get(USER_EDITION_METADATA_OVERRIDE.PUBLICATION_DAY_VALUE);
-              PartialPublicationDate publicationDate =
-                  year == null && month == null && day == null
-                      ? null
-                      : new PartialPublicationDate(year, month, day);
-              return new MetadataOverrides(
-                  override(
-                      row.get(USER_EDITION_METADATA_OVERRIDE.TITLE_IS_OVERRIDDEN),
-                      row.get(USER_EDITION_METADATA_OVERRIDE.TITLE_VALUE)),
-                  override(
-                      row.get(USER_EDITION_METADATA_OVERRIDE.SUBTITLE_IS_OVERRIDDEN),
-                      row.get(USER_EDITION_METADATA_OVERRIDE.SUBTITLE_VALUE)),
-                  authorsOverridden
-                      ? (authors.isEmpty()
-                          ? MetadataOverride.blank()
-                          : MetadataOverride.value(authors))
-                      : MetadataOverride.inherited(),
-                  override(
-                      row.get(USER_EDITION_METADATA_OVERRIDE.FORMAT_IS_OVERRIDDEN),
-                      row.get(USER_EDITION_METADATA_OVERRIDE.FORMAT_VALUE)),
-                  isbn10Override(
-                      row.get(USER_EDITION_METADATA_OVERRIDE.ISBN_10_IS_OVERRIDDEN),
-                      row.get(USER_EDITION_METADATA_OVERRIDE.ISBN_10_VALUE)),
-                  isbn13Override(
-                      row.get(USER_EDITION_METADATA_OVERRIDE.ISBN_13_IS_OVERRIDDEN),
-                      row.get(USER_EDITION_METADATA_OVERRIDE.ISBN_13_VALUE)),
-                  override(
-                      row.get(USER_EDITION_METADATA_OVERRIDE.PUBLISHER_IS_OVERRIDDEN),
-                      row.get(USER_EDITION_METADATA_OVERRIDE.PUBLISHER_VALUE)),
-                  override(
-                      row.get(USER_EDITION_METADATA_OVERRIDE.PUBLICATION_DATE_IS_OVERRIDDEN),
-                      publicationDate),
-                  override(
-                      row.get(USER_EDITION_METADATA_OVERRIDE.PAGE_COUNT_IS_OVERRIDDEN),
-                      row.get(USER_EDITION_METADATA_OVERRIDE.PAGE_COUNT_VALUE)),
-                  override(
-                      row.get(USER_EDITION_METADATA_OVERRIDE.LANGUAGE_IS_OVERRIDDEN),
-                      row.get(USER_EDITION_METADATA_OVERRIDE.LANGUAGE_VALUE)),
-                  override(
-                      row.get(USER_EDITION_METADATA_OVERRIDE.DESCRIPTION_IS_OVERRIDDEN),
-                      row.get(USER_EDITION_METADATA_OVERRIDE.DESCRIPTION_VALUE)));
-            });
+        .fetchOptional(row -> {
+          boolean authorsOverridden = row.get(USER_EDITION_METADATA_OVERRIDE.AUTHORS_IS_OVERRIDDEN);
+          List<String> authors =
+              authorsOverridden
+                  ? dsl.select(USER_EDITION_AUTHOR_OVERRIDE.NAME)
+                      .from(USER_EDITION_AUTHOR_OVERRIDE)
+                      .join(USER_EDITION)
+                      .on(USER_EDITION.ID.eq(USER_EDITION_AUTHOR_OVERRIDE.USER_EDITION_ID))
+                      .where(
+                          USER_EDITION
+                              .USER_ID
+                              .eq(owner.id().value())
+                              .and(USER_EDITION.ID.eq(userEditionId.value())))
+                      .orderBy(USER_EDITION_AUTHOR_OVERRIDE.POSITION)
+                      .fetch(USER_EDITION_AUTHOR_OVERRIDE.NAME)
+                  : null;
+          Integer year = row.get(USER_EDITION_METADATA_OVERRIDE.PUBLICATION_YEAR_VALUE);
+          Integer month = row.get(USER_EDITION_METADATA_OVERRIDE.PUBLICATION_MONTH_VALUE);
+          Integer day = row.get(USER_EDITION_METADATA_OVERRIDE.PUBLICATION_DAY_VALUE);
+          PartialPublicationDate publicationDate =
+              year == null && month == null && day == null
+                  ? null
+                  : new PartialPublicationDate(year, month, day);
+          return new MetadataOverrides(
+              override(
+                  row.get(USER_EDITION_METADATA_OVERRIDE.TITLE_IS_OVERRIDDEN),
+                  row.get(USER_EDITION_METADATA_OVERRIDE.TITLE_VALUE)),
+              override(
+                  row.get(USER_EDITION_METADATA_OVERRIDE.SUBTITLE_IS_OVERRIDDEN),
+                  row.get(USER_EDITION_METADATA_OVERRIDE.SUBTITLE_VALUE)),
+              authorsOverridden
+                  ? (authors.isEmpty() ? MetadataOverride.blank() : MetadataOverride.value(authors))
+                  : MetadataOverride.inherited(),
+              override(
+                  row.get(USER_EDITION_METADATA_OVERRIDE.FORMAT_IS_OVERRIDDEN),
+                  row.get(USER_EDITION_METADATA_OVERRIDE.FORMAT_VALUE)),
+              isbn10Override(
+                  row.get(USER_EDITION_METADATA_OVERRIDE.ISBN_10_IS_OVERRIDDEN),
+                  row.get(USER_EDITION_METADATA_OVERRIDE.ISBN_10_VALUE)),
+              isbn13Override(
+                  row.get(USER_EDITION_METADATA_OVERRIDE.ISBN_13_IS_OVERRIDDEN),
+                  row.get(USER_EDITION_METADATA_OVERRIDE.ISBN_13_VALUE)),
+              override(
+                  row.get(USER_EDITION_METADATA_OVERRIDE.PUBLISHER_IS_OVERRIDDEN),
+                  row.get(USER_EDITION_METADATA_OVERRIDE.PUBLISHER_VALUE)),
+              override(
+                  row.get(USER_EDITION_METADATA_OVERRIDE.PUBLICATION_DATE_IS_OVERRIDDEN),
+                  publicationDate),
+              override(
+                  row.get(USER_EDITION_METADATA_OVERRIDE.PAGE_COUNT_IS_OVERRIDDEN),
+                  row.get(USER_EDITION_METADATA_OVERRIDE.PAGE_COUNT_VALUE)),
+              override(
+                  row.get(USER_EDITION_METADATA_OVERRIDE.LANGUAGE_IS_OVERRIDDEN),
+                  row.get(USER_EDITION_METADATA_OVERRIDE.LANGUAGE_VALUE)),
+              override(
+                  row.get(USER_EDITION_METADATA_OVERRIDE.DESCRIPTION_IS_OVERRIDDEN),
+                  row.get(USER_EDITION_METADATA_OVERRIDE.DESCRIPTION_VALUE)));
+        });
   }
 
   private static <T> T value(MetadataOverride<T> override) {

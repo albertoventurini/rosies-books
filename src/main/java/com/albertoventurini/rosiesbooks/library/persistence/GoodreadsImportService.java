@@ -110,15 +110,14 @@ public class GoodreadsImportService {
     return dsl.select(REQUEST_ID, IMPORTED, PRESENT, READING, TO_READ, FINISHED)
         .from(IMPORT)
         .where(USER_ID.eq(owner.id().value()).and(REQUEST_ID.eq(requestId)))
-        .fetchOptional(
-            row ->
-                new GoodreadsImportResult(
-                    row.get(REQUEST_ID),
-                    row.get(IMPORTED),
-                    row.get(PRESENT),
-                    row.get(READING),
-                    row.get(TO_READ),
-                    row.get(FINISHED)));
+        .fetchOptional(row ->
+            new GoodreadsImportResult(
+                row.get(REQUEST_ID),
+                row.get(IMPORTED),
+                row.get(PRESENT),
+                row.get(READING),
+                row.get(TO_READ),
+                row.get(FINISHED)));
   }
 
   public List<GoodreadsImportResult> list(CurrentUser owner) {
@@ -126,15 +125,14 @@ public class GoodreadsImportService {
         .from(IMPORT)
         .where(USER_ID.eq(owner.id().value()))
         .orderBy(CREATED_AT.desc())
-        .fetch(
-            row ->
-                new GoodreadsImportResult(
-                    row.get(REQUEST_ID),
-                    row.get(IMPORTED),
-                    row.get(PRESENT),
-                    row.get(READING),
-                    row.get(TO_READ),
-                    row.get(FINISHED)));
+        .fetch(row ->
+            new GoodreadsImportResult(
+                row.get(REQUEST_ID),
+                row.get(IMPORTED),
+                row.get(PRESENT),
+                row.get(READING),
+                row.get(TO_READ),
+                row.get(FINISHED)));
   }
 
   private UUID resolveEdition(GoodreadsCsvParser.GoodreadsRow row, Instant now) {
@@ -168,12 +166,11 @@ public class GoodreadsImportService {
                 .doNothing()
                 .returning(EDITION.ID)
                 .fetchOptional(EDITION.ID)
-                .orElseGet(
-                    () ->
-                        dsl.select(EDITION.ID)
-                            .from(EDITION)
-                            .where(EDITION.ISBN_13.eq(row.isbn13().orElseThrow().value()))
-                            .fetchSingle(EDITION.ID));
+                .orElseGet(() ->
+                    dsl.select(EDITION.ID)
+                        .from(EDITION)
+                        .where(EDITION.ISBN_13.eq(row.isbn13().orElseThrow().value()))
+                        .fetchSingle(EDITION.ID));
     if (candidate.equals(resolved))
       for (int i = 0; i < row.authors().size(); i++)
         dsl.insertInto(EDITION_AUTHOR)

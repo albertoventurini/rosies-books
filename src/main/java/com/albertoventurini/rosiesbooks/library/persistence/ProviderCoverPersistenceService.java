@@ -123,24 +123,23 @@ public class ProviderCoverPersistenceService {
                 .and(USER_EDITION.USER_ID.eq(owner.id().value()))
                 .and(EDITION.COVER_ASSET_ID.isNull()))
         .fetchOptional()
-        .ifPresent(
-            row -> {
-              UUID editionId = row.get(EDITION.ID);
-              try {
-                String source = row.get(EDITION.TRUSTED_COVER_SOURCE);
-                if (source != null) {
-                  fetchAndAttach(editionId, new TrustedCoverReference(java.net.URI.create(source)));
-                  return;
-                }
-                String isbn = row.get(EDITION.ISBN_13);
-                if (isbn == null) return;
-                IsbnLookupResult result = lookup.lookup(new Isbn13(isbn));
-                if (result instanceof IsbnLookupResult.Found found)
-                  found.edition().cover().ifPresent(cover -> fetchAndAttach(editionId, cover));
-              } catch (IllegalArgumentException ignored) {
-                // A corrupt persisted source is not a destination that can be retried.
-              }
-            });
+        .ifPresent(row -> {
+          UUID editionId = row.get(EDITION.ID);
+          try {
+            String source = row.get(EDITION.TRUSTED_COVER_SOURCE);
+            if (source != null) {
+              fetchAndAttach(editionId, new TrustedCoverReference(java.net.URI.create(source)));
+              return;
+            }
+            String isbn = row.get(EDITION.ISBN_13);
+            if (isbn == null) return;
+            IsbnLookupResult result = lookup.lookup(new Isbn13(isbn));
+            if (result instanceof IsbnLookupResult.Found found)
+              found.edition().cover().ifPresent(cover -> fetchAndAttach(editionId, cover));
+          } catch (IllegalArgumentException ignored) {
+            // A corrupt persisted source is not a destination that can be retried.
+          }
+        });
   }
 
   public sealed interface FetchOutcome

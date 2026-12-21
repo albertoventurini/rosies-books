@@ -68,9 +68,8 @@ record BookDetailPage(
         metadata.isbn10().map(value -> value.value()).orElse(null),
         metadata.isbn13().map(value -> value.value()).orElse(null),
         Arrays.stream(Shelf.values())
-            .map(
-                shelf ->
-                    new ShelfNavigationItem(shelf.route(), shelf.heading(), shelf == book.shelf()))
+            .map(shelf ->
+                new ShelfNavigationItem(shelf.route(), shelf.heading(), shelf == book.shelf()))
             .toList(),
         "details-updated".equals(noticeCode) ? "Details updated." : null,
         route + "/state?returnTo=details",

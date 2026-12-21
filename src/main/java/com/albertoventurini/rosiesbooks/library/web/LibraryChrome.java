@@ -14,9 +14,8 @@ record LibraryChrome(String productName, List<ShelfNavigationItem> navigation) {
     return new LibraryChrome(
         "Rosie's books",
         Arrays.stream(Shelf.values())
-            .map(
-                shelf ->
-                    new ShelfNavigationItem(shelf.route(), shelf.heading(), shelf == activeShelf))
+            .map(shelf ->
+                new ShelfNavigationItem(shelf.route(), shelf.heading(), shelf == activeShelf))
             .toList());
   }
 

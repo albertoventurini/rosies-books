@@ -43,16 +43,15 @@ public class StateChangeService {
             USER_EDITION.VERSION)
         .from(USER_EDITION)
         .where(USER_EDITION.USER_ID.eq(owner.id().value()).and(USER_EDITION.ID.eq(id.value())))
-        .fetchOptional(
-            row ->
-                new BookState(
-                    id,
-                    row.get(USER_EDITION.EFFECTIVE_TITLE_SEARCH),
-                    state(
-                        row.get(USER_EDITION.STATE),
-                        row.get(USER_EDITION.STARTED_ON),
-                        row.get(USER_EDITION.FINISHED_ON)),
-                    row.get(USER_EDITION.VERSION)));
+        .fetchOptional(row ->
+            new BookState(
+                id,
+                row.get(USER_EDITION.EFFECTIVE_TITLE_SEARCH),
+                state(
+                    row.get(USER_EDITION.STATE),
+                    row.get(USER_EDITION.STARTED_ON),
+                    row.get(USER_EDITION.FINISHED_ON)),
+                row.get(USER_EDITION.VERSION)));
   }
 
   public TransitionPlan plan(BookState current, ReadingStateTransition transition) {

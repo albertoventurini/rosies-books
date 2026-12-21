@@ -129,17 +129,15 @@ class BookDeletionServiceTest {
 
     try (var executor = Executors.newFixedThreadPool(2)) {
       var one =
-          executor.submit(
-              () -> {
-                ready.await();
-                return deletions.delete(FIRST, first.userEditionId(), 0);
-              });
+          executor.submit(() -> {
+            ready.await();
+            return deletions.delete(FIRST, first.userEditionId(), 0);
+          });
       var two =
-          executor.submit(
-              () -> {
-                ready.await();
-                return deletions.delete(SECOND, secondId, 0);
-              });
+          executor.submit(() -> {
+            ready.await();
+            return deletions.delete(SECOND, secondId, 0);
+          });
       assertEquals(DeletionStatus.DELETED, one.get().status());
       assertEquals(DeletionStatus.DELETED, two.get().status());
     }

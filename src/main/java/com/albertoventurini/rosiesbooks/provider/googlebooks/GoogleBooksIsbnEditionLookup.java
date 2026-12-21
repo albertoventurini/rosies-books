@@ -287,12 +287,10 @@ public class GoogleBooksIsbnEditionLookup {
     } catch (RuntimeException ignored) {
       try {
         return header
-            .map(
-                value ->
-                    Duration.between(
-                        Instant.now(),
-                        ZonedDateTime.parse(value, DateTimeFormatter.RFC_1123_DATE_TIME)
-                            .toInstant()))
+            .map(value ->
+                Duration.between(
+                    Instant.now(),
+                    ZonedDateTime.parse(value, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant()))
             .map(value -> value.isNegative() ? Duration.ZERO : value);
       } catch (RuntimeException invalid) {
         return Optional.empty();

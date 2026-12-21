@@ -43,20 +43,19 @@ public class ProviderBookAdditionService {
   public Optional<LocalEdition> findByIsbn13(String normalizedIsbn13) {
     return editions
         .findByIsbn(Isbn13.parse(normalizedIsbn13))
-        .map(
-            edition -> {
-              var row =
-                  dsl.select(EDITION.TRUSTED_COVER_SOURCE, COVER_ASSET.SHA256)
-                      .from(EDITION)
-                      .leftJoin(COVER_ASSET)
-                      .on(COVER_ASSET.ID.eq(EDITION.COVER_ASSET_ID))
-                      .where(EDITION.ID.eq(edition.id().value()))
-                      .fetchSingle();
-              return LocalEdition.from(
-                  edition,
-                  Optional.ofNullable(row.get(EDITION.TRUSTED_COVER_SOURCE)),
-                  row.get(COVER_ASSET.SHA256));
-            });
+        .map(edition -> {
+          var row =
+              dsl.select(EDITION.TRUSTED_COVER_SOURCE, COVER_ASSET.SHA256)
+                  .from(EDITION)
+                  .leftJoin(COVER_ASSET)
+                  .on(COVER_ASSET.ID.eq(EDITION.COVER_ASSET_ID))
+                  .where(EDITION.ID.eq(edition.id().value()))
+                  .fetchSingle();
+          return LocalEdition.from(
+              edition,
+              Optional.ofNullable(row.get(EDITION.TRUSTED_COVER_SOURCE)),
+              row.get(COVER_ASSET.SHA256));
+        });
   }
 
   public Optional<StoredCover> localCover(UUID editionId) {
@@ -150,12 +149,11 @@ public class ProviderBookAdditionService {
                     .USER_ID
                     .eq(owner.id().value())
                     .and(USER_EDITION.EDITION_ID.eq(editionId)))
-            .fetchOne(
-                row ->
-                    new AddedBook(
-                        new UserEditionId(row.get(USER_EDITION.ID)),
-                        row.get(USER_EDITION.STATE),
-                        editionId));
+            .fetchOne(row ->
+                new AddedBook(
+                    new UserEditionId(row.get(USER_EDITION.ID)),
+                    row.get(USER_EDITION.STATE),
+                    editionId));
     if (existing != null) return existing;
     StateColumns fields = columns(state);
     var canonical =
@@ -186,12 +184,11 @@ public class ProviderBookAdditionService {
             .onConflict(USER_EDITION.USER_ID, USER_EDITION.EDITION_ID)
             .doNothing()
             .returning(USER_EDITION.ID, USER_EDITION.STATE)
-            .fetchOne(
-                row ->
-                    new AddedBook(
-                        new UserEditionId(row.get(USER_EDITION.ID)),
-                        row.get(USER_EDITION.STATE),
-                        editionId));
+            .fetchOne(row ->
+                new AddedBook(
+                    new UserEditionId(row.get(USER_EDITION.ID)),
+                    row.get(USER_EDITION.STATE),
+                    editionId));
     if (inserted != null) return inserted;
     return Objects.requireNonNull(
         dsl.select(USER_EDITION.ID, USER_EDITION.STATE)
@@ -201,12 +198,11 @@ public class ProviderBookAdditionService {
                     .USER_ID
                     .eq(owner.id().value())
                     .and(USER_EDITION.EDITION_ID.eq(editionId)))
-            .fetchOne(
-                row ->
-                    new AddedBook(
-                        new UserEditionId(row.get(USER_EDITION.ID)),
-                        row.get(USER_EDITION.STATE),
-                        editionId)));
+            .fetchOne(row ->
+                new AddedBook(
+                    new UserEditionId(row.get(USER_EDITION.ID)),
+                    row.get(USER_EDITION.STATE),
+                    editionId)));
   }
 
   private void lock(String key) {
@@ -260,14 +256,13 @@ public class ProviderBookAdditionService {
           edition.id().value(),
           edition.metadata(),
           edition.coverAssetId() != null,
-          source.flatMap(
-              value -> {
-                try {
-                  return Optional.of(new TrustedCoverReference(java.net.URI.create(value)));
-                } catch (IllegalArgumentException ignored) {
-                  return Optional.empty();
-                }
-              }),
+          source.flatMap(value -> {
+            try {
+              return Optional.of(new TrustedCoverReference(java.net.URI.create(value)));
+            } catch (IllegalArgumentException ignored) {
+              return Optional.empty();
+            }
+          }),
           coverHash);
     }
   }

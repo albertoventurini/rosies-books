@@ -29,19 +29,17 @@ public class JooqEditableBookCatalog implements EditableBookCatalog {
   public Optional<EditableBook> find(CurrentUser owner, UserEditionId id) {
     return userEditions
         .find(owner, id)
-        .flatMap(
-            book ->
-                editions
-                    .find(book.editionId())
-                    .map(
-                        edition -> {
-                          MetadataOverrides selected =
-                              overrides.find(owner, id).orElse(MetadataOverrides.none());
-                          return new EditableBook(
-                              edition.metadata(),
-                              EffectiveMetadataResolver.resolve(edition.metadata(), selected),
-                              selected,
-                              book.privateNotes());
-                        }));
+        .flatMap(book ->
+            editions
+                .find(book.editionId())
+                .map(edition -> {
+                  MetadataOverrides selected =
+                      overrides.find(owner, id).orElse(MetadataOverrides.none());
+                  return new EditableBook(
+                      edition.metadata(),
+                      EffectiveMetadataResolver.resolve(edition.metadata(), selected),
+                      selected,
+                      book.privateNotes());
+                }));
   }
 }

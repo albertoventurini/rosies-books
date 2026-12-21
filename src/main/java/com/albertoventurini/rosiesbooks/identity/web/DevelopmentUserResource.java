@@ -60,12 +60,11 @@ class DevelopmentUserResource {
     return IdentityTemplates.devUsers(
         new DevelopmentUsersPage(
             DevelopmentUser.all().stream()
-                .map(
-                    user ->
-                        new DevelopmentUserOption(
-                            user.alias(),
-                            user.displayLabel(),
-                            selected.equals(Optional.of(user.currentUser()))))
+                .map(user ->
+                    new DevelopmentUserOption(
+                        user.alias(),
+                        user.displayLabel(),
+                        selected.equals(Optional.of(user.currentUser()))))
                 .toList(),
             error));
   }

@@ -260,9 +260,8 @@ class ProviderAddBookResource {
   private CurrentUser owner() {
     return currentUsers
         .currentUser()
-        .orElseThrow(
-            () ->
-                new WebApplicationException(Response.status(Response.Status.UNAUTHORIZED).build()));
+        .orElseThrow(() ->
+            new WebApplicationException(Response.status(Response.Status.UNAUTHORIZED).build()));
   }
 
   private static com.albertoventurini.rosiesbooks.provider.api.Isbn13 normalize(String submitted) {
@@ -321,17 +320,15 @@ class ProviderAddBookResource {
         edition.format(),
         edition
             .isbn10()
-            .map(
-                value ->
-                    com.albertoventurini.rosiesbooks.library.internal.Isbn10.parse(value.value())),
+            .map(value ->
+                com.albertoventurini.rosiesbooks.library.internal.Isbn10.parse(value.value())),
         java.util.Optional.of(Isbn13.parse(lookupIsbn)),
         edition.publisher(),
         edition
             .publicationDate()
-            .map(
-                value ->
-                    new com.albertoventurini.rosiesbooks.library.internal.PartialPublicationDate(
-                        value.year(), value.month(), value.day())),
+            .map(value ->
+                new com.albertoventurini.rosiesbooks.library.internal.PartialPublicationDate(
+                    value.year(), value.month(), value.day())),
         edition.pageCount(),
         edition.language(),
         edition.description());
@@ -348,10 +345,9 @@ class ProviderAddBookResource {
         metadata.publisher(),
         metadata
             .publicationDate()
-            .map(
-                value ->
-                    new com.albertoventurini.rosiesbooks.provider.api.PartialPublicationDate(
-                        value.year(), value.month(), value.day())),
+            .map(value ->
+                new com.albertoventurini.rosiesbooks.provider.api.PartialPublicationDate(
+                    value.year(), value.month(), value.day())),
         metadata.pageCount(),
         metadata.language(),
         metadata.description(),

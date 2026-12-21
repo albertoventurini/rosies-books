@@ -37,9 +37,8 @@ record ShelfPage(
         activeShelf.heading(),
         activeShelf.emptyMessage(),
         Arrays.stream(Shelf.values())
-            .map(
-                shelf ->
-                    new ShelfNavigationItem(shelf.route(), shelf.heading(), shelf == activeShelf))
+            .map(shelf ->
+                new ShelfNavigationItem(shelf.route(), shelf.heading(), shelf == activeShelf))
             .toList(),
         books.stream().map(book -> ShelfBookView.from(book, today, zone)).toList(),
         notice,
@@ -78,20 +77,17 @@ record ShelfPage(
         Shelf.FINISHED.heading(),
         "No books finished in " + selectedYear + ".",
         Arrays.stream(Shelf.values())
-            .map(
-                shelf ->
-                    new ShelfNavigationItem(
-                        shelf.route(), shelf.heading(), shelf == Shelf.FINISHED))
+            .map(shelf ->
+                new ShelfNavigationItem(shelf.route(), shelf.heading(), shelf == Shelf.FINISHED))
             .toList(),
         books,
         notice,
         new FinishedYearView(
             selectedYear.toString(),
             finished.availableYears().stream()
-                .map(
-                    year ->
-                        new FinishedYearOption(
-                            year.toString(), "/finished?year=" + year, year.equals(selectedYear)))
+                .map(year ->
+                    new FinishedYearOption(
+                        year.toString(), "/finished?year=" + year, year.equals(selectedYear)))
                 .toList(),
             books.size()));
   }

@@ -300,17 +300,15 @@ class ManualBookAdditionServiceTest {
     CyclicBarrier ready = new CyclicBarrier(2);
     try (var executor = Executors.newFixedThreadPool(2)) {
       Future<ManualBookAdditionService.AddedBook> firstResult =
-          executor.submit(
-              () -> {
-                ready.await();
-                return first.call();
-              });
+          executor.submit(() -> {
+            ready.await();
+            return first.call();
+          });
       Future<ManualBookAdditionService.AddedBook> secondResult =
-          executor.submit(
-              () -> {
-                ready.await();
-                return second.call();
-              });
+          executor.submit(() -> {
+            ready.await();
+            return second.call();
+          });
       return List.of(firstResult.get(), secondResult.get());
     }
   }

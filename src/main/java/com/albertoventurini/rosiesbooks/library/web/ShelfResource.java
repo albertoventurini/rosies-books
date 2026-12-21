@@ -84,14 +84,13 @@ class ShelfResource {
       return ShelfTemplates.search(SearchPage.blank());
     }
     return ShelfSearch.parse(submitted)
-        .map(
-            query ->
-                ShelfTemplates.search(
-                    SearchPage.results(
-                        query.input(),
-                        shelves.search(owner, query),
-                        LocalDate.now(clock.withZone(zone)),
-                        zone)))
+        .map(query ->
+            ShelfTemplates.search(
+                SearchPage.results(
+                    query.input(),
+                    shelves.search(owner, query),
+                    LocalDate.now(clock.withZone(zone)),
+                    zone)))
         .orElseGet(() -> ShelfTemplates.search(SearchPage.invalid(submitted)));
   }
 
@@ -114,9 +113,8 @@ class ShelfResource {
   private CurrentUser requireCurrentUser() {
     return currentUsers
         .currentUser()
-        .orElseThrow(
-            () ->
-                new WebApplicationException(Response.status(Response.Status.UNAUTHORIZED).build()));
+        .orElseThrow(() ->
+            new WebApplicationException(Response.status(Response.Status.UNAUTHORIZED).build()));
   }
 
   private static Year parseYear(String requestedYear, Year defaultYear) {

@@ -27,13 +27,12 @@ record SearchPage(
         query,
         null,
         results.stream()
-            .map(
-                result ->
-                    new SearchShelfView(
-                        result.shelf().heading(),
-                        result.books().stream()
-                            .map(book -> ShelfBookView.from(book, today, zone))
-                            .toList()))
+            .map(result ->
+                new SearchShelfView(
+                    result.shelf().heading(),
+                    result.books().stream()
+                        .map(book -> ShelfBookView.from(book, today, zone))
+                        .toList()))
             .toList());
   }
 

@@ -74,10 +74,9 @@ public class ManualBookAdditionService {
         .from(USER_EDITION)
         .where(
             USER_EDITION.USER_ID.eq(owner.id().value()).and(USER_EDITION.REQUEST_ID.eq(requestId)))
-        .fetchOne(
-            row ->
-                new AddedBook(
-                    new UserEditionId(row.get(USER_EDITION.ID)), row.get(USER_EDITION.STATE)));
+        .fetchOne(row ->
+            new AddedBook(
+                new UserEditionId(row.get(USER_EDITION.ID)), row.get(USER_EDITION.STATE)));
   }
 
   private AddedBook findByEdition(CurrentUser owner, UUID editionId) {
@@ -85,10 +84,9 @@ public class ManualBookAdditionService {
         .from(USER_EDITION)
         .where(
             USER_EDITION.USER_ID.eq(owner.id().value()).and(USER_EDITION.EDITION_ID.eq(editionId)))
-        .fetchOne(
-            row ->
-                new AddedBook(
-                    new UserEditionId(row.get(USER_EDITION.ID)), row.get(USER_EDITION.STATE)));
+        .fetchOne(row ->
+            new AddedBook(
+                new UserEditionId(row.get(USER_EDITION.ID)), row.get(USER_EDITION.STATE)));
   }
 
   private UUID resolveEdition(EditionMetadata metadata) {
@@ -131,12 +129,11 @@ public class ManualBookAdditionService {
               .doNothing()
               .returning(EDITION.ID)
               .fetchOptional(EDITION.ID)
-              .orElseGet(
-                  () ->
-                      dsl.select(EDITION.ID)
-                          .from(EDITION)
-                          .where(EDITION.ISBN_13.eq(isbn13.value()))
-                          .fetchSingle(EDITION.ID));
+              .orElseGet(() ->
+                  dsl.select(EDITION.ID)
+                      .from(EDITION)
+                      .where(EDITION.ISBN_13.eq(isbn13.value()))
+                      .fetchSingle(EDITION.ID));
     }
     if (resolvedId.equals(candidateId)) {
       insertAuthors(resolvedId, metadata.authors());
@@ -187,10 +184,9 @@ public class ManualBookAdditionService {
             .onConflict(USER_EDITION.USER_ID, USER_EDITION.EDITION_ID)
             .doNothing()
             .returning(USER_EDITION.ID, USER_EDITION.STATE)
-            .fetchOne(
-                row ->
-                    new AddedBook(
-                        new UserEditionId(row.get(USER_EDITION.ID)), row.get(USER_EDITION.STATE)));
+            .fetchOne(row ->
+                new AddedBook(
+                    new UserEditionId(row.get(USER_EDITION.ID)), row.get(USER_EDITION.STATE)));
     return inserted == null ? Objects.requireNonNull(findByEdition(owner, editionId)) : inserted;
   }
 

@@ -133,9 +133,8 @@ class GoodreadsImportResource {
   private CurrentUser requireUser() {
     return currentUsers
         .currentUser()
-        .orElseThrow(
-            () ->
-                new WebApplicationException(Response.status(Response.Status.UNAUTHORIZED).build()));
+        .orElseThrow(() ->
+            new WebApplicationException(Response.status(Response.Status.UNAUTHORIZED).build()));
   }
 
   private static Response invalid(
