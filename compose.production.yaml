@@ -20,7 +20,7 @@ services:
       start_period: 10s
 
   app:
-    image: ghcr.io/albertoventurini/rosies-books@sha256:2bb8924058fc3a45ec1206467fcf34b820334caf5402af047f7945b466029b7f
+    image: ghcr.io/albertoventurini/rosies-books@sha256:03c8fb7bae9c032d4fd5b98010875647ce6a1dd569aa321a2cfffd3bcbf292cb
     restart: unless-stopped
     environment:
       ROSIES_BOOKS_DATABASE_URL: jdbc:postgresql://postgres:5432/${ROSIES_BOOKS_DATABASE_NAME:?Set ROSIES_BOOKS_DATABASE_NAME}
