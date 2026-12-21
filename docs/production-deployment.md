@@ -26,8 +26,10 @@ still checked for valid email syntax by the identity boundary.
 The deployment also requires `ROSIES_BOOKS_GOOGLE_BOOKS_API_KEY`. Create it in the Google Cloud
 project that has Books API enabled, restrict it to that API, and store it only in the deployment
 secret file or manager; it is a server-side lookup credential, not the Google OIDC client ID.
-2. The Compose file pins the application image to a published digest. Update its `app.image`
-   value to the digest recorded in the matching GitHub Release when deploying a new release.
+2. The Compose file pins the application image to a published digest. After each release,
+   Dependabot opens a pull request that moves `app.image` to the new release's digest (it follows
+   the `latest` tag, which only validated stable releases move). Check the digest against the
+   GitHub Release, merge the pull request, and deploy from the updated `compose.production.yaml`.
 3. Pull and start the production topology:
 
    ```shell

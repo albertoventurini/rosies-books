@@ -42,5 +42,3 @@ updates:
       # A PostgreSQL major needs a pg_upgrade of the production volume.
       - dependency-name: postgres
         update-types: ["version-update:semver-major"]
-      # The production app digest is set by the release process.
-      - dependency-name: ghcr.io/albertoventurini/rosies-books
