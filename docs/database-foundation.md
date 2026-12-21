@@ -9,7 +9,7 @@ MIME metadata only and does not fetch or validate images.
 
 - Java 25 and the checked-in Maven Wrapper configuration.
 - Docker Engine with the Compose plugin for development and for `./mvnw verify`.
-- A Docker environment capable of running Linux containers. Tests pull `postgres:18.4` when it is
+- A Docker environment capable of running Linux containers. Tests pull `postgres:18.7` when it is
   not already available locally.
 
 jOOQ generation and Java compilation do not need Docker. The combined verification command does
@@ -97,7 +97,7 @@ participate in `verify`.
 ## Test isolation and verification
 
 The test profile leaves connection details to Quarkus PostgreSQL Dev Services. It pins
-`postgres:18.4`, requests no fixed host port, disables container reuse, and mounts no persistent
+`postgres:18.7`, requests no fixed host port, disables container reuse, and mounts no persistent
 volume. Each Maven test JVM therefore gets a newly created, newly migrated PostgreSQL container;
 Testcontainers removes the container after that JVM exits. Tests clean their `cover_asset` rows
 between methods, while container destruction is the authoritative run-level cleanup boundary.

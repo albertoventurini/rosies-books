@@ -37,7 +37,7 @@ public class ProductionIdentityProfile implements QuarkusTestProfile {
     @Override
     public Map<String, String> start() {
       postgres =
-          new PostgreSQLContainer("postgres:18.4")
+          new PostgreSQLContainer("postgres:18.7")
               .withDatabaseName("production_identity")
               .withUsername("production_identity")
               .withPassword("production-identity-test-only");

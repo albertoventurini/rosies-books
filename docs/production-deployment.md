@@ -108,7 +108,7 @@ production allowlisted addresses must remain untracked.
 
 ## Java base-image maintenance
 
-The Dockerfile pins both Temurin bases to `25.0.3_9`: the Noble JDK build stage and Noble JRE
+The Dockerfile pins both Temurin bases to `25.0.5_8`: the Noble JDK build stage and Noble JRE
 runtime stage. To update Java images, change both tags together, update the Java-container record
 in `docs/technical-baseline.md`, then run:
 

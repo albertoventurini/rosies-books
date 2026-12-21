@@ -1,8 +1,6 @@
 package com.albertoventurini.rosiesbooks.library.web;
 
 import com.albertoventurini.rosiesbooks.provider.api.SelectedEdition;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -13,6 +11,8 @@ import java.util.UUID;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 /** Signs the provider result shown to a user before it reaches the review form. */
 @ApplicationScoped
@@ -52,7 +52,7 @@ class ProviderReviewToken {
       return encoded
           + "."
           + Base64.getUrlEncoder().withoutPadding().encodeToString(signature(encoded));
-    } catch (JsonProcessingException exception) {
+    } catch (JacksonException exception) {
       throw new IllegalStateException("Could not create review token", exception);
     }
   }
@@ -72,7 +72,7 @@ class ProviderReviewToken {
       return java.util.Optional.of(
           new AcceptedProviderReview(
               payload.lookupIsbn(), payload.edition(), payload.localEditionId()));
-    } catch (RuntimeException | java.io.IOException exception) {
+    } catch (RuntimeException exception) {
       return java.util.Optional.empty();
     }
   }

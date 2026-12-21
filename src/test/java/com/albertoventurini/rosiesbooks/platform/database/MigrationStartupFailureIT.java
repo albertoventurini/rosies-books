@@ -31,7 +31,7 @@ class MigrationStartupFailureIT {
 
   @Container
   static final PostgreSQLContainer POSTGRES =
-      new PostgreSQLContainer("postgres:18.4")
+      new PostgreSQLContainer("postgres:18.7")
           .withDatabaseName("migration_failure")
           .withUsername("migration_test")
           .withPassword("migration-test-only");

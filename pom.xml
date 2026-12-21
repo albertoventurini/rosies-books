@@ -15,15 +15,15 @@
 
     <quarkus.platform.group-id>io.quarkus.platform</quarkus.platform.group-id>
     <quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
-    <quarkus.platform.version>3.33.2.1</quarkus.platform.version>
-    <jooq.version>3.21.6</jooq.version>
-    <postgresql.jdbc.version>42.7.10</postgresql.jdbc.version>
-    <archunit.version>1.4.2</archunit.version>
+    <quarkus.platform.version>4.0.2.1</quarkus.platform.version>
+    <jooq.version>3.21.10</jooq.version>
+    <postgresql.jdbc.version>42.7.15</postgresql.jdbc.version>
+    <archunit.version>1.5.1</archunit.version>
 
-    <maven.compiler.version>3.15.0</maven.compiler.version>
-    <maven.surefire.version>3.5.5</maven.surefire.version>
-    <maven.failsafe.version>3.5.5</maven.failsafe.version>
-    <maven.enforcer.version>3.6.3</maven.enforcer.version>
+    <maven.compiler.version>3.16.0</maven.compiler.version>
+    <maven.surefire.version>3.7.0</maven.surefire.version>
+    <maven.failsafe.version>3.7.0</maven.failsafe.version>
+    <maven.enforcer.version>3.7.0</maven.enforcer.version>
     <spotless.version>3.12.0</spotless.version>
     <google.java.format.version>2.0.0</google.java.format.version>
   </properties>
@@ -301,7 +301,7 @@
                   <version>[25,26)</version>
                 </requireJavaVersion>
                 <requireMavenVersion>
-                  <version>[3.9.16,3.9.17)</version>
+                  <version>[3.10.3,3.10.4)</version>
                 </requireMavenVersion>
               </rules>
             </configuration>

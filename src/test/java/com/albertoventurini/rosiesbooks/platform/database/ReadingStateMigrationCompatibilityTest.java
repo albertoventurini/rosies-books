@@ -17,7 +17,7 @@ class ReadingStateMigrationCompatibilityTest {
 
   @Container
   static final PostgreSQLContainer POSTGRES =
-      new PostgreSQLContainer("postgres:18.4")
+      new PostgreSQLContainer("postgres:18.7")
           .withDatabaseName("reading_state_migration")
           .withUsername("migration_test")
           .withPassword("migration-test-only");

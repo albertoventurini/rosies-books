@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 import com.albertoventurini.rosiesbooks.provider.api.Isbn13;
 import com.albertoventurini.rosiesbooks.provider.api.IsbnLookupResult;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import java.net.InetSocketAddress;
 import java.net.http.HttpClient;
@@ -19,6 +18,7 @@ import java.util.logging.Logger;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.json.JsonMapper;
 
 class OpenLibraryIsbnEditionLookupTest {
   private HttpServer server;
@@ -61,7 +61,7 @@ class OpenLibraryIsbnEditionLookupTest {
     assertEquals(1, records.size());
     assertEquals(
         "open_library_isbn_lookup_failed"
-            + " exception_class=com.fasterxml.jackson.core.JsonParseException",
+            + " exception_class=tools.jackson.core.exc.StreamReadException",
         records.getFirst().getMessage());
     org.junit.jupiter.api.Assertions.assertFalse(
         records.getFirst().getMessage().contains(privateResponse));
@@ -188,7 +188,7 @@ class OpenLibraryIsbnEditionLookupTest {
   private OpenLibraryIsbnEditionLookup lookup(boolean logFullDetails) {
     return new OpenLibraryIsbnEditionLookup(
         HttpClient.newHttpClient(),
-        new ObjectMapper(),
+        new JsonMapper(),
         java.net.URI.create("http://localhost:" + server.getAddress().getPort()),
         Duration.ofSeconds(2),
         "test@example.test",

@@ -12,10 +12,10 @@ jobs:
     outputs:
       tagged_commit: ${{ steps.tag.outputs.tagged_commit }}
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: "25"
@@ -46,7 +46,7 @@ jobs:
     outputs:
       digest: ${{ steps.publish.outputs.digest }}
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the AMD64 release candidate
         env:
           TAG: ${{ github.ref_name }}
@@ -66,7 +66,7 @@ jobs:
           ROSIES_BOOKS_IMAGE: ${{ env.CANDIDATE_IMAGE }}
           ROSIES_BOOKS_SMOKE_SKIP_BUILD: "true"
         run: ./scripts/container-smoke.sh
-      - uses: docker/setup-buildx-action@c47758b77c9736f4b2ef4073d4d51994fabfe349 # v3.7.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - id: publish
         name: Publish the AMD64 image by digest
         env:
@@ -98,7 +98,7 @@ jobs:
     outputs:
       digest: ${{ steps.publish.outputs.digest }}
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the ARM64 release candidate
         env:
           TAG: ${{ github.ref_name }}
@@ -118,7 +118,7 @@ jobs:
           ROSIES_BOOKS_IMAGE: ${{ env.CANDIDATE_IMAGE }}
           ROSIES_BOOKS_SMOKE_SKIP_BUILD: "true"
         run: ./scripts/container-smoke.sh
-      - uses: docker/setup-buildx-action@c47758b77c9736f4b2ef4073d4d51994fabfe349 # v3.7.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - id: publish
         name: Publish the ARM64 image by digest
         env:
@@ -148,7 +148,7 @@ jobs:
       contents: write
       packages: write
     steps:
-      - uses: docker/setup-buildx-action@c47758b77c9736f4b2ef4073d4d51994fabfe349 # v3.7.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Create and publish the multi-architecture image
         env:
           TAG: ${{ github.ref_name }}

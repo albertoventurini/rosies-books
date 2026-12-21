@@ -6,8 +6,6 @@ import com.albertoventurini.rosiesbooks.provider.api.IsbnLookupResult;
 import com.albertoventurini.rosiesbooks.provider.api.PartialPublicationDate;
 import com.albertoventurini.rosiesbooks.provider.api.SelectedEdition;
 import com.albertoventurini.rosiesbooks.provider.api.TrustedCoverReference;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.io.IOException;
@@ -25,6 +23,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
 import org.jboss.logging.Logger;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /** Google Books HTTP/JSON adapter; Google representations remain in this package. */
 @ApplicationScoped
@@ -83,7 +84,7 @@ public class GoogleBooksIsbnEditionLookup {
         if (selected instanceof IsbnLookupResult.Found) return selected;
       }
       return new IsbnLookupResult.NotFound();
-    } catch (IOException malformed) {
+    } catch (JacksonException | IOException malformed) {
       logFailure(malformed);
       return new IsbnLookupResult.MalformedResponse();
     } catch (InterruptedException interrupted) {
@@ -245,8 +246,8 @@ public class GoogleBooksIsbnEditionLookup {
   }
 
   private static String text(JsonNode node) {
-    return node != null && node.isTextual() && !node.asText().isBlank()
-        ? node.asText().strip()
+    return node != null && node.isString() && !node.asString().isBlank()
+        ? node.asString().strip()
         : null;
   }
 

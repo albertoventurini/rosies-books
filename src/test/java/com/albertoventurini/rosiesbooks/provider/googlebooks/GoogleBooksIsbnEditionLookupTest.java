@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 import com.albertoventurini.rosiesbooks.provider.api.Isbn13;
 import com.albertoventurini.rosiesbooks.provider.api.IsbnLookupResult;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import java.net.InetSocketAddress;
 import java.net.URI;
@@ -14,6 +13,7 @@ import java.time.Duration;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.json.JsonMapper;
 
 class GoogleBooksIsbnEditionLookupTest {
   private HttpServer server;
@@ -90,7 +90,7 @@ class GoogleBooksIsbnEditionLookupTest {
   private GoogleBooksIsbnEditionLookup lookup() {
     return new GoogleBooksIsbnEditionLookup(
         HttpClient.newHttpClient(),
-        new ObjectMapper(),
+        new JsonMapper(),
         URI.create("http://localhost:" + server.getAddress().getPort()),
         Duration.ofSeconds(2),
         Duration.ofSeconds(2),
