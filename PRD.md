@@ -214,9 +214,11 @@ The section shows user editions whose current state is Finished.
 - Search never returns another user's user-edition, notes, overrides, dates, or activity.
 - A no-results state offers the Add Book action but does not automatically send a private-library query to the external provider.
 
-### 8.6 Add a book through provider ISBN lookup
+### 8.6 Add a book through the external provider
 
-The Add Book flow is distinct from private-library search.
+The Add Book flow is distinct from private-library search. A book can be found by ISBN or by title and author.
+
+#### By ISBN
 
 The user can type an ISBN or, on a supported device after an explicit request, scan an EAN-13 book barcode with the camera. Scanning is a progressive enhancement: camera frames remain on the device, a recognized value immediately submits the ordinary ISBN lookup form, and typed entry remains available when permission is denied, scanning is unavailable, or the result is invalid.
 
@@ -226,6 +228,16 @@ The user can type an ISBN or, on a supported device after an explicit request, s
 4. The application detects whether the canonical edition is already linked to the user's library.
 5. If already linked, it opens the existing user edition instead of creating a duplicate.
 6. Otherwise, the user chooses To Read, Reading, or Finished and confirms the addition.
+
+#### By title or author
+
+1. The user enters 2 to 200 characters of a title, an author, or a mix of both, and can narrow the search to one configured language.
+2. The application lists only editions containing every entered word, 20 per page, with the total and previous/next pages. Words may be partial.
+3. Editions already in the current user's library show their shelf and open the existing user edition.
+4. Picking any other edition opens the same review and confirmation step as ISBN lookup. Editions without an ISBN can be added.
+5. When nothing matches or the provider fails, the page keeps the search and offers manual entry. A failure is never presented as "no books found".
+
+#### Dates
 
 Date rules during addition:
 
@@ -253,7 +265,7 @@ Open Library is the selected provider for low-volume, server-side exact ISBN loo
 
 Provider lookup is an enhancement to data entry, not a runtime dependency for an existing library. When an edition is accepted, normalized metadata and the cover are copied into the application's database. Canonical data must not be overwritten automatically in a way that unexpectedly changes an existing user's effective metadata.
 
-If there is no valid ISBN, lookup is unavailable, or no suitable edition is found, the user can proceed directly to manual entry. Title/author lookup, work search, and edition selection are deferred.
+If there is no valid ISBN, lookup is unavailable, or no suitable edition is found, the user can proceed directly to manual entry. Title and author search uses Google Books only and follows `docs/title-author-search.md`. Grouping editions by work is deferred.
 
 ### 8.8 Edition identity and duplicate handling
 
@@ -562,7 +574,7 @@ The initial release is acceptable when all the following are demonstrably true:
 3. Each primary section displays the correct user editions with the agreed default ordering.
 4. The Finished section defaults to the current year and accurately counts books currently Finished in that year.
 5. No year filter appears in Reading or To Read.
-6. Provider lookup accepts a valid ISBN and returns only an edition verified to contain that ISBN.
+6. Provider lookup accepts a valid ISBN and returns only an edition verified to contain that ISBN. Title and author search lists only editions containing every entered word, and marks only the current user's own books.
 7. Accepting a provider edition copies its normalized metadata and available cover into the database.
 8. Existing library pages and covers continue to work without the provider being available.
 9. A no-match or provider-error flow allows manual creation with title and at least one author.

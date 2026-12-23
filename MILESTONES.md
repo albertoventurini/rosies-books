@@ -361,6 +361,11 @@ The spike is complete only when task 7-1 is committed and the adapter contract c
   - Require an ordinary typed ISBN and manual-entry fallback. Handle unsupported browsers, denied/revoked permissions, unavailable cameras, malformed/non-ISBN barcodes, cancellation, navigation, and repeated scans without blocking or changing the normal add flow.
   - Stop and release the camera stream after a successful scan, cancellation, page navigation, or loss of page visibility.
   - Verify supported-browser scanning with a deterministic browser harness, field population and existing ISBN validation/lookup hand-off, no-JavaScript typed fallback, permission/error/cancellation states, stream cleanup, narrow-mobile layout, and that no camera data reaches the server.
+- **7-6 — Find a book by title or author.**
+  - Search Google Books from Add Book by title, author, or a mix; list only editions containing every entered word, 20 per page, with an optional configured language.
+  - Continue a picked edition in the existing review step, including editions without an ISBN, and open the existing book when the current user already has it.
+  - Distinguish no matches, partial results, rate limiting, and provider failure; keep the search and manual entry available in each case.
+  - Test word matching, paging, caching, language filtering, provider failures, no-JavaScript operation, and that another user's ownership is never shown. See `docs/title-author-search.md`.
 
 Exit criteria:
 

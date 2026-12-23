@@ -1,6 +1,6 @@
 # Title and author search — specification
 
-Status: specification and design approved on 2026-12-23. Not implemented yet.
+Status: specification and design approved on 2026-12-23. Implemented as milestone task 7-6.
 
 ## Goal
 
