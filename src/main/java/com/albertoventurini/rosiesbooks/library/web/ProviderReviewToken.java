@@ -65,7 +65,6 @@ class ProviderReviewToken {
       if (!MessageDigest.isEqual(signature(parts[0]), supplied)) return java.util.Optional.empty();
       Payload payload = json.readValue(Base64.getUrlDecoder().decode(parts[0]), Payload.class);
       if (payload.expiresAt() < clock.millis()
-          || payload.lookupIsbn() == null
           || (payload.edition() == null && payload.localEditionId() == null)
           || (payload.edition() != null && payload.localEditionId() != null))
         return java.util.Optional.empty();

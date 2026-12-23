@@ -322,7 +322,7 @@ class ProviderAddBookResource {
             .isbn10()
             .map(value ->
                 com.albertoventurini.rosiesbooks.library.internal.Isbn10.parse(value.value())),
-        java.util.Optional.of(Isbn13.parse(lookupIsbn)),
+        java.util.Optional.ofNullable(lookupIsbn).map(Isbn13::parse),
         edition.publisher(),
         edition
             .publicationDate()
