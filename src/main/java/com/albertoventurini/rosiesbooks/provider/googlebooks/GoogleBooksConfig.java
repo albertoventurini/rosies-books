@@ -14,5 +14,7 @@ interface GoogleBooksConfig {
 
   Duration requestTimeout();
 
+  int searchRequestCount();
+
   boolean logFullExceptionDetails();
 }
