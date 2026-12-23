@@ -783,6 +783,147 @@ h1 {
   gap: var(--space-4);
 }
 
+.add-method + .add-method { margin-top: var(--space-6); }
+.add-method .form-field p { color: var(--color-muted); font-size: 0.9375rem; }
+
+.add-isbn {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.add-isbn-actions,
+.edition-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.edition-actions,
+.edition-empty,
+.edition-results { margin-top: var(--space-8); }
+
+.manual-main > .edition-search + .form-error-summary { margin-top: var(--space-6); }
+.manual-main > .form-error-summary + .edition-search { margin-top: var(--space-6); }
+
+.edition-back { margin-bottom: var(--space-4); }
+.edition-back a,
+.edition-manual a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+}
+
+.edition-manual { margin-top: var(--space-6); }
+
+.edition-search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-4) var(--space-3);
+}
+
+.edition-search-text { grid-column: 1 / -1; }
+.edition-search .form-field p { color: var(--color-muted); font-size: 0.9375rem; }
+
+.edition-search .form-field input,
+.edition-search .form-field select,
+.edition-search .button-primary { min-height: 3rem; }
+
+.edition-empty {
+  justify-items: center;
+  gap: var(--space-4);
+  text-align: center;
+}
+
+.edition-empty p { color: var(--color-muted); }
+
+.edition-results h2 {
+  margin-bottom: var(--space-3);
+  font-family: "Newsreader", Georgia, serif;
+  font-size: 1.75rem;
+  line-height: 1.15;
+}
+
+.edition-list {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--color-border);
+  list-style: none;
+}
+
+.edition-list li { border-bottom: 1px solid var(--color-border); }
+
+.edition-row {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.edition-row:hover .edition-title { text-decoration: underline; }
+
+.edition-row .book-placeholder,
+.edition-cover { width: 4.5rem; }
+
+.edition-cover {
+  display: block;
+  aspect-ratio: 2 / 3;
+  height: auto;
+  object-fit: contain;
+}
+
+.edition-details {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-1);
+  overflow-wrap: anywhere;
+}
+
+.edition-title {
+  font-family: "Newsreader", Georgia, serif;
+  font-size: 1.3125rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.edition-title,
+.edition-subtitle {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+}
+
+.edition-title { -webkit-line-clamp: 4; }
+.edition-subtitle { font-size: 0.9375rem; line-height: 1.35; -webkit-line-clamp: 2; }
+.edition-authors { color: var(--color-muted); font-size: 0.9375rem; }
+.edition-facts { color: var(--color-muted); font-size: 0.875rem; }
+
+.edition-owned {
+  justify-self: start;
+  margin-top: var(--space-1);
+  padding: 0.1875rem 0.625rem;
+  border-radius: 999px;
+  color: var(--color-surface-raised);
+  background: var(--color-current);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.edition-chevron { color: var(--color-accent); font-size: 1.375rem; }
+
+.edition-pages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  color: var(--color-muted);
+  font-weight: 600;
+}
+
 .barcode-scanner-open {
   overflow: hidden;
 }
@@ -952,6 +1093,11 @@ h1 {
   .form-section {
     padding: var(--space-8);
   }
+
+  .edition-search { grid-template-columns: minmax(0, 1fr) 12rem auto; }
+  .edition-search-text { grid-column: auto; }
+  .edition-search-text p { display: none; }
+  .add-isbn-actions, .edition-actions { grid-template-columns: repeat(2, max-content); }
 
   .form-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

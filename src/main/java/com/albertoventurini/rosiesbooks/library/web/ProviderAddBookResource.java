@@ -13,6 +13,7 @@ import com.albertoventurini.rosiesbooks.library.persistence.ProviderBookAddition
 import com.albertoventurini.rosiesbooks.library.persistence.ProviderBookAdditionService.IdentifierConflictException;
 import com.albertoventurini.rosiesbooks.library.persistence.ProviderBookAdditionService.StaleReviewException;
 import com.albertoventurini.rosiesbooks.library.persistence.ProviderCoverPersistenceService;
+import com.albertoventurini.rosiesbooks.provider.api.EditionSearch;
 import com.albertoventurini.rosiesbooks.provider.api.IsbnEditionLookup;
 import com.albertoventurini.rosiesbooks.provider.api.IsbnLookupResult;
 import com.albertoventurini.rosiesbooks.provider.api.SelectedEdition;
@@ -34,6 +35,8 @@ import java.util.Map;
 import java.util.UUID;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 import org.jboss.resteasy.reactive.RestForm;
+import org.jboss.resteasy.reactive.RestPath;
+import org.jboss.resteasy.reactive.RestQuery;
 
 @Path("/books/new")
 class ProviderAddBookResource {
@@ -43,6 +46,8 @@ class ProviderAddBookResource {
   private final ProviderBookAdditionService additions;
   private final ManualBookEntryValidator stateValidator;
   private final ProviderCoverPersistenceService covers;
+  private final EditionSearch editionSearch;
+  private final SearchLanguages languages;
 
   ProviderAddBookResource(
       CurrentUserProvider currentUsers,
@@ -50,6 +55,8 @@ class ProviderAddBookResource {
       ProviderReviewToken tokens,
       ProviderBookAdditionService additions,
       ProviderCoverPersistenceService covers,
+      EditionSearch editionSearch,
+      SearchLanguages languages,
       Clock clock,
       @ConfigProperty(name = "rosies-books.default-zone", defaultValue = "Africa/Johannesburg")
           String zone) {
@@ -58,13 +65,15 @@ class ProviderAddBookResource {
     this.tokens = tokens;
     this.additions = additions;
     this.covers = covers;
+    this.editionSearch = editionSearch;
+    this.languages = languages;
     this.stateValidator = new ManualBookEntryValidator(clock, ZoneId.of(zone));
   }
 
   @GET
   @Produces(MediaType.TEXT_HTML)
   public TemplateInstance landing() {
-    return ProviderBookTemplates.add(ProviderAddBookPage.empty(owner().displayLabel()));
+    return render(ProviderAddBookPage.empty(owner().displayLabel()));
   }
 
   @POST
@@ -88,22 +97,20 @@ class ProviderAddBookResource {
       local = additions.findByIsbn13(normalized.value());
       SelectedEdition edition = selected(local.get().metadata());
       return Response.ok(
-              ProviderBookTemplates.add(
+              render(
                   ProviderAddBookPage.found(
                       owner.displayLabel(),
                       submitted,
                       edition,
                       tokens.issueLocal(normalized.value(), local.get().id()),
                       initialStateForm(),
-                      local.get().coverHash() == null
-                          ? null
-                          : "/covers/" + local.get().coverHash())))
+                      coverUrl(local.get()))))
           .build();
     }
     IsbnLookupResult result = lookup.lookup(normalized);
     if (result instanceof IsbnLookupResult.Found found)
       return Response.ok(
-              ProviderBookTemplates.add(
+              render(
                   ProviderAddBookPage.found(
                       owner.displayLabel(),
                       submitted,
@@ -112,9 +119,46 @@ class ProviderAddBookResource {
                       initialStateForm())))
           .build();
     return Response.ok(
-            ProviderBookTemplates.add(
-                ProviderAddBookPage.error(owner.displayLabel(), submitted, message(result))))
+            render(ProviderAddBookPage.error(owner.displayLabel(), submitted, message(result))))
         .build();
+  }
+
+  /** Reviews one edition picked from title and author results. */
+  @GET
+  @Path("editions/{providerEditionId}")
+  @Produces(MediaType.TEXT_HTML)
+  public Response review(
+      @RestPath String providerEditionId,
+      @RestQuery String q,
+      @RestQuery String language,
+      @RestQuery String page) {
+    CurrentUser owner = owner();
+    EditionSearchLocation origin =
+        EditionSearchLocation.from(q, language, page, languages).orElse(null);
+    IsbnLookupResult result = editionSearch.find(providerEditionId);
+    if (!(result instanceof IsbnLookupResult.Found found))
+      return Response.ok(
+              render(
+                  ProviderAddBookPage.error(owner.displayLabel(), "", reviewMessage(result))
+                      .from(origin)))
+          .build();
+    SelectedEdition edition = found.edition();
+    var owned = additions.findOwned(owner, List.of(edition)).get(edition.providerEditionId());
+    if (owned != null) return Response.seeOther(URI.create("/books/" + owned.id().value())).build();
+    var local = additions.findLocal(edition);
+    String isbn = edition.isbn13().map(value -> value.value()).orElse(null);
+    ProviderAddBookPage review =
+        local.isPresent()
+            ? ProviderAddBookPage.found(
+                owner.displayLabel(),
+                "",
+                selected(local.get().metadata()),
+                tokens.issueLocal(null, local.get().id()),
+                initialStateForm(),
+                coverUrl(local.get()))
+            : ProviderAddBookPage.found(
+                owner.displayLabel(), "", edition, tokens.issue(isbn, edition), initialStateForm());
+    return Response.ok(render(review.from(origin))).build();
   }
 
   @POST
@@ -126,20 +170,24 @@ class ProviderAddBookResource {
       @RestForm String intent,
       @RestForm String state,
       @RestForm String startedOn,
-      @RestForm String finishedOn) {
+      @RestForm String finishedOn,
+      @RestForm String q,
+      @RestForm String language,
+      @RestForm String page) {
     CurrentUser owner = owner();
+    EditionSearchLocation origin =
+        EditionSearchLocation.from(q, language, page, languages).orElse(null);
+    String startAgain = origin == null ? "Look up the ISBN again." : "Search again.";
     var accepted = tokens.accept(reviewToken);
     if (accepted.isEmpty())
       return bad(
           ProviderAddBookPage.error(
-              owner.displayLabel(),
-              "",
-              "This result is no longer available. Look up the ISBN again."));
+                  owner.displayLabel(), "", "This result is no longer available. " + startAgain)
+              .from(origin));
     ManualBookForm form =
         stateValidator.prepare(stateForm(state == null ? "TO_READ" : state, startedOn, finishedOn));
     if ("change-state".equals(intent))
-      return Response.ok(
-              ProviderBookTemplates.add(addPage(owner, accepted.get(), reviewToken, form)))
+      return Response.ok(render(addPage(owner, accepted.get(), reviewToken, form).from(origin)))
           .build();
     boolean scanNext = "confirm-and-scan-next".equals(intent);
     if (!"confirm".equals(intent) && !scanNext)
@@ -147,16 +195,17 @@ class ProviderAddBookResource {
           owner,
           accepted.get(),
           reviewToken,
-          form.withErrors(Map.of("form", List.of("Choose one of the available form actions."))));
+          form.withErrors(Map.of("form", List.of("Choose one of the available form actions."))),
+          origin);
     form = stateValidator.validateState(form);
-    if (!form.errors().isEmpty()) return badAdd(owner, accepted.get(), reviewToken, form);
+    if (!form.errors().isEmpty()) return badAdd(owner, accepted.get(), reviewToken, form, origin);
     try {
       var added =
           accepted.get().local()
               ? additions.addLocal(owner, accepted.get().localEditionId(), readingState(form))
               : additions.addProvider(owner, candidate(accepted.get()), readingState(form));
       if (accepted.get().local())
-        additions.findByIsbn13(accepted.get().lookupIsbn()).ifPresent(this::retryCover);
+        additions.findLocal(accepted.get().localEditionId()).ifPresent(this::retryCover);
       else
         accepted
             .get()
@@ -172,9 +221,8 @@ class ProviderAddBookResource {
     } catch (StaleReviewException exception) {
       return bad(
           ProviderAddBookPage.error(
-              owner.displayLabel(),
-              "",
-              "This result is no longer available. Look up the ISBN again."));
+                  owner.displayLabel(), "", "This result is no longer available. " + startAgain)
+              .from(origin));
     } catch (IdentifierConflictException exception) {
       return badAdd(
           owner,
@@ -183,16 +231,16 @@ class ProviderAddBookResource {
           form.withErrors(
               Map.of(
                   "form",
-                  List.of(
-                      "This result conflicts with an existing edition. Look up the ISBN again."))));
+                  List.of("This result conflicts with an existing edition. " + startAgain))),
+          origin);
     } catch (IllegalArgumentException exception) {
       return badAdd(
           owner,
           accepted.get(),
           reviewToken,
           form.withErrors(
-              Map.of(
-                  "form", List.of("This result is no longer available. Look up the ISBN again."))));
+              Map.of("form", List.of("This result is no longer available. " + startAgain))),
+          origin);
     }
   }
 
@@ -222,38 +270,43 @@ class ProviderAddBookResource {
 
   private ProviderAddBookPage addPage(
       CurrentUser owner, AcceptedProviderReview accepted, String token, ManualBookForm form) {
-    SelectedEdition edition =
+    var local =
         accepted.local()
-            ? additions
-                .findByIsbn13(accepted.lookupIsbn())
-                .map(value -> selected(value.metadata()))
-                .orElse(null)
-            : accepted.edition();
-    if (edition == null)
+            ? additions.findLocal(accepted.localEditionId())
+            : java.util.Optional.<ProviderBookAdditionService.LocalEdition>empty();
+    if (accepted.local() && local.isEmpty())
       return ProviderAddBookPage.error(
-          owner.displayLabel(), "", "This result is no longer available. Look up the ISBN again.");
-    String cover =
-        accepted.local()
-            ? additions
-                .findByIsbn13(accepted.lookupIsbn())
-                .map(ProviderBookAdditionService.LocalEdition::coverHash)
-                .map(hash -> hash == null ? null : "/covers/" + hash)
-                .orElse(null)
-            : null;
+          owner.displayLabel(), "", "This result is no longer available.");
     return ProviderAddBookPage.found(
-        owner.displayLabel(), accepted.lookupIsbn(), edition, token, form, cover);
+        owner.displayLabel(),
+        accepted.lookupIsbn(),
+        local.map(value -> selected(value.metadata())).orElseGet(accepted::edition),
+        token,
+        form,
+        local.map(ProviderAddBookResource::coverUrl).orElse(null));
   }
 
-  private static Response bad(ProviderAddBookPage page) {
-    return Response.status(Response.Status.BAD_REQUEST)
-        .entity(ProviderBookTemplates.add(page))
-        .build();
+  private static String coverUrl(ProviderBookAdditionService.LocalEdition edition) {
+    return edition.coverHash() == null ? null : "/covers/" + edition.coverHash();
+  }
+
+  private TemplateInstance render(ProviderAddBookPage page) {
+    return ProviderBookTemplates.add(
+        page.withSearch(new EditionSearchForm("", languages.options(""))));
+  }
+
+  private Response bad(ProviderAddBookPage page) {
+    return Response.status(Response.Status.BAD_REQUEST).entity(render(page)).build();
   }
 
   private Response badAdd(
-      CurrentUser owner, AcceptedProviderReview accepted, String token, ManualBookForm form) {
+      CurrentUser owner,
+      AcceptedProviderReview accepted,
+      String token,
+      ManualBookForm form,
+      EditionSearchLocation origin) {
     return Response.status(Response.Status.BAD_REQUEST)
-        .entity(ProviderBookTemplates.add(addPage(owner, accepted, token, form)))
+        .entity(render(addPage(owner, accepted, token, form).from(origin)))
         .build();
   }
 
@@ -282,6 +335,13 @@ class ProviderAddBookResource {
     if (result instanceof IsbnLookupResult.MalformedResponse)
       return "ISBN lookup is temporarily unavailable.";
     return "ISBN lookup is temporarily unavailable.";
+  }
+
+  private static String reviewMessage(IsbnLookupResult result) {
+    if (result instanceof IsbnLookupResult.NotFound) return "This book is no longer available.";
+    if (result instanceof IsbnLookupResult.RateLimited)
+      return "Book search is temporarily limited.";
+    return "Book search is temporarily unavailable.";
   }
 
   private static ProviderBookAdditionService.ProviderCandidate candidate(

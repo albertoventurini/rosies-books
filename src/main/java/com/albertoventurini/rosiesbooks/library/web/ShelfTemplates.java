@@ -20,6 +20,8 @@ class ManualBookTemplates {
 @CheckedTemplate(basePath = "library/web")
 class ProviderBookTemplates {
   static native TemplateInstance add(ProviderAddBookPage page);
+
+  static native TemplateInstance editions(EditionSearchPage page);
 }
 
 @CheckedTemplate(basePath = "library/web")

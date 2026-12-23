@@ -1,0 +1,53 @@
+{@com.albertoventurini.rosiesbooks.library.web.EditionSearchPage page}
+{#include platform/web/shell}
+  {#title}Find a book · {page.chrome.productName}{/title}
+  {#content}
+    {#libraryChrome chrome=page.chrome}
+      <main class="manual-main" id="main-content">
+        <header class="manual-header"><p class="eyebrow">Your library</p><h1>Find a book</h1></header>
+        {#if page.validationMessage}<div class="form-error-summary" role="alert"><p>{page.validationMessage}</p></div>{/if}
+        {#editionSearchForm search=page.search /}
+        {#if page.failureMessage}
+          <div class="form-error-summary" role="alert"><p><strong>{page.failureMessage}</strong></p><p>Your search is still here. Your library is not affected.</p></div>
+          <div class="edition-actions"><a class="button-primary" href="{page.retryUrl}" data-pending-label="Searching">Try again</a><a class="button-secondary" href="/books/new/manual">Enter book manually</a></div>
+        {#else if !page.results}
+          <p class="edition-manual">Or <a href="/books/new/manual">Enter book manually</a></p>
+        {#else if page.results.get.total == 0}
+          <section class="form-section edition-empty"><h2>No books found</h2><p>Nothing contains all of those words. Check the spelling or try fewer words.</p><a class="button-secondary" href="/books/new/manual">Enter book manually</a></section>
+        {#else}
+          {#let results=page.results.get}
+          <section class="edition-results" aria-labelledby="edition-results-heading">
+            <h2 id="edition-results-heading">{results.heading}</h2>
+            {#if results.partial}<p class="form-warning" role="status">Some results may be missing. <a href="{results.location.url}" data-pending-label="Searching">Try again</a></p>{/if}
+            <ol class="edition-list">
+              {#for row in results.rows}
+                <li>
+                  <a class="edition-row" href="{row.url}" data-pending-label="Opening book">
+                    {#if row.coverUrl}<img class="edition-cover" src="{row.coverUrl}" alt="" width="72" height="108" loading="lazy" referrerpolicy="no-referrer">{#else}<span class="book-placeholder {row.placeholder.themeClass}" aria-hidden="true"><span class="book-placeholder-title">{row.placeholder.title}</span><span class="book-placeholder-authors">{row.placeholder.authorsText}</span></span>{/if}
+                    <span class="edition-details">
+                      <span class="edition-title">{row.title}</span>
+                      {#if row.subtitle}<span class="edition-subtitle">{row.subtitle}</span>{/if}
+                      <span class="edition-authors">{row.authors}</span>
+                      {#if row.facts}<span class="edition-facts">{row.facts}</span>{/if}
+                      {#if row.ownedShelf}<span class="edition-owned">In your library: {row.ownedShelf}</span>{/if}
+                    </span>
+                    <span class="edition-chevron" aria-hidden="true">›</span>
+                  </a>
+                </li>
+              {/for}
+            </ol>
+            {#if results.pages > 1}
+              <nav class="edition-pages" aria-label="Result pages">
+                {#if results.previousUrl}<a class="button-secondary" href="{results.previousUrl}" rel="prev" data-pending-label="Searching">Previous</a>{/if}
+                <span>Page {results.location.page} of {results.pages}</span>
+                {#if results.nextUrl}<a class="button-secondary" href="{results.nextUrl}" rel="next" data-pending-label="Searching">Next</a>{/if}
+              </nav>
+            {/if}
+            <p class="edition-manual">Not here? <a href="/books/new/manual">Enter book manually</a></p>
+          </section>
+          {/let}
+        {/if}
+      </main>
+    {/libraryChrome}
+  {/content}
+{/include}

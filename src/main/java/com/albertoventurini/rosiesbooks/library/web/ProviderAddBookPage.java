@@ -14,7 +14,9 @@ record ProviderAddBookPage(
     String userDisplayLabel,
     String submittedIsbn,
     String message,
-    Optional<Result> result) {
+    Optional<Result> result,
+    EditionSearchForm search,
+    EditionSearchLocation origin) {
   ProviderAddBookPage {
     navigation = List.copyOf(navigation);
     submittedIsbn = submittedIsbn == null ? "" : submittedIsbn;
@@ -31,7 +33,28 @@ record ProviderAddBookPage(
         userDisplayLabel,
         submittedIsbn,
         message,
-        result);
+        result,
+        new EditionSearchForm("", List.of()),
+        null);
+  }
+
+  /** Offers title and author search beside ISBN lookup. */
+  ProviderAddBookPage withSearch(EditionSearchForm form) {
+    return new ProviderAddBookPage(
+        productName, navigation, userDisplayLabel, submittedIsbn, message, result, form, origin);
+  }
+
+  /** Marks a review reached from title and author results, which links back to them. */
+  ProviderAddBookPage from(EditionSearchLocation location) {
+    return new ProviderAddBookPage(
+        productName,
+        navigation,
+        userDisplayLabel,
+        submittedIsbn,
+        message,
+        result,
+        search,
+        location);
   }
 
   static ProviderAddBookPage empty(String userDisplayLabel) {

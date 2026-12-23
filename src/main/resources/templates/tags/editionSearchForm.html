@@ -1,0 +1,6 @@
+{@com.albertoventurini.rosiesbooks.library.web.EditionSearchForm search}
+<form class="edition-search" action="/books/new/search" method="get" role="search" data-pending-label="Searching">
+  <div class="form-field edition-search-text"><label for="edition-query">Title or author</label><input id="edition-query" name="q" type="search" value="{search.query}" minlength="2" maxlength="200" required autocomplete="off" aria-describedby="edition-query-hint"><p id="edition-query-hint">All or part of either, or a mix of both.</p></div>
+  <div class="form-field edition-search-language"><label for="edition-language">Language</label><select id="edition-language" name="language"><option value=""{#if search.anyLanguage} selected{/if}>Any language</option>{#for language in search.languages}<option value="{language.code}"{#if language.selected} selected{/if}>{language.label}</option>{/for}</select></div>
+  <button class="button-primary" type="submit">Search</button>
+</form>

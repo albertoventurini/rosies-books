@@ -4,12 +4,18 @@
   {#content}
     {#libraryChrome chrome=page.chrome}
       <main class="manual-main" id="main-content">
-      <header class="manual-header"><p class="eyebrow">Your library</p><h1>Add a book</h1><p>Look up one exact edition by ISBN, or enter its details yourself.</p></header>
+      {#if page.origin}<p class="edition-back"><a href="{page.origin.url}" data-pending-label="Searching">‹ Back to results</a></p>{/if}
+      <header class="manual-header"><p class="eyebrow">Your library</p><h1>Add a book</h1>{#if !page.origin}<p>Search for it, look up its ISBN, or enter the details yourself.</p>{/if}</header>
       {#if page.message}<div class="form-error-summary" role="alert"><p>{page.message}</p></div>{/if}
-      <form class="manual-form" id="isbn-lookup-form" method="post" action="/books/new/lookup" novalidate>
+      {#if !page.origin}
+      {#if !page.result}<section class="form-section add-method"><h2>Search for a book</h2>{#editionSearchForm search=page.search /}</section>{/if}
+      <section class="form-section add-method"><h2>Use the ISBN</h2>
+      <form class="add-isbn" id="isbn-lookup-form" method="post" action="/books/new/lookup" novalidate>
         <div class="form-field"><label for="isbn">ISBN</label><input id="isbn" name="isbn" value="{page.submittedIsbn}" maxlength="64" inputmode="text" required><p>ISBN-10 and ISBN-13 are accepted.</p></div>
-        <div class="form-actions"><a href="{page.manualFallbackRoute}">Enter book manually</a><button class="button-secondary" id="scan-barcode" type="button" aria-haspopup="dialog" aria-controls="barcode-scanner">Scan barcode</button><button class="button-primary" type="submit">Look up ISBN</button></div>
-      </form>
+        <div class="add-isbn-actions"><button class="button-secondary" id="scan-barcode" type="button" aria-haspopup="dialog" aria-controls="barcode-scanner">Scan barcode</button><button class="button-primary" type="submit">Look up</button></div>
+      </form></section>
+      <p class="edition-manual"><a href="{page.manualFallbackRoute}">Enter book manually</a></p>
+      {/if}
       {#if page.result}
         <section class="form-section isbn-result">
           <div class="isbn-result-header{#if page.result.get.edition.cover} has-cover{#else}{#if page.result.get.localCoverUrl} has-cover{/if}{/if}">
@@ -31,17 +37,19 @@
           {#for descriptionParagraph in page.result.get.descriptionParagraphs}<p>{descriptionParagraph}</p>{/for}
           <form class="manual-form" method="post" action="/books/new/add" novalidate>
             <input type="hidden" name="reviewToken" value="{page.result.get.reviewToken}">
+            {#if page.origin}<input type="hidden" name="q" value="{page.origin.query}"><input type="hidden" name="language" value="{page.origin.language}"><input type="hidden" name="page" value="{page.origin.page}">{/if}
             {#if page.result.get.form.errors.size > 0}<div class="form-error-summary" role="alert"><p>Check the highlighted fields and try again.</p>{#for error in page.result.get.form.errorsFor('form')}<p>{error}</p>{/for}</div>{/if}
             <div class="form-field"><label for="state">Shelf</label><select id="state" name="state" data-shelf-target><option value="TO_READ"{#if page.result.get.form.toRead} selected{/if}>To Read</option><option value="READING"{#if page.result.get.form.reading} selected{/if}>Reading</option><option value="FINISHED"{#if page.result.get.form.finished} selected{/if}>Finished</option></select></div>
             <div data-shelf-date-fields="READING"{#if page.result.get.form.reading}{#else} hidden{/if}><div class="form-field"><label for="readingStartedOn">Start date</label><input id="readingStartedOn" type="date" name="startedOn" value="{page.result.get.form.startedOn}" required{#if page.result.get.form.reading}{#else} disabled{/if}>{#for error in page.result.get.form.errorsFor('startedOn')}<p class="field-errors">{error}</p>{/for}</div></div>
             <div data-shelf-date-fields="FINISHED"{#if page.result.get.form.finished}{#else} hidden{/if}><div class="form-grid"><div class="form-field"><label for="finishedStartedOn">Start date <span class="label-note">optional</span></label><input id="finishedStartedOn" type="date" name="startedOn" value="{page.result.get.form.startedOn}"{#if page.result.get.form.finished}{#else} disabled{/if}></div><div class="form-field"><label for="finishedOn">Finish date</label><input id="finishedOn" type="date" name="finishedOn" value="{page.result.get.form.finishedOn}" required{#if page.result.get.form.finished}{#else} disabled{/if}>{#for error in page.result.get.form.errorsFor('finishedOn')}<p class="field-errors">{error}</p>{/for}</div></div></div>
-            <div class="form-actions"><a href="/books/new">Cancel</a><button class="button-primary" type="submit" name="intent" value="confirm">Add book</button><button class="button-secondary" type="submit" name="intent" value="confirm-and-scan-next">Add &amp; scan next</button></div>
+            <div class="form-actions"><a href="{#if page.origin}{page.origin.url}{#else}/books/new{/if}">Cancel</a><button class="button-primary" type="submit" name="intent" value="confirm">Add book</button>{#if !page.origin}<button class="button-secondary" type="submit" name="intent" value="confirm-and-scan-next">Add &amp; scan next</button>{/if}</div>
           </form>
         </section>
       {/if}
       </main>
     {/libraryChrome}
     <script src="/assets/state-change.js" defer></script>
+    {#if !page.origin}
     <section class="barcode-scanner" id="barcode-scanner" role="dialog" aria-modal="true" aria-labelledby="barcode-scanner-title" hidden tabindex="-1">
       <div class="barcode-scanner-header"><h2 id="barcode-scanner-title">Scan book barcode</h2><div class="barcode-scanner-actions"><button class="button-secondary" id="barcode-scanner-switch-camera" type="button" hidden disabled>Switch camera</button><button class="button-secondary" id="barcode-scanner-close" type="button">Close</button></div></div>
       <div class="barcode-scanner-camera"><div class="barcode-scanner-preview" id="barcode-scanner-preview"></div><div class="barcode-scanner-guide" aria-hidden="true"></div></div>
@@ -51,5 +59,6 @@
     </section>
     <script src="/assets/quagga-1.12.1.min.js" defer></script>
     <script src="/assets/isbn-barcode-scanner.js" defer></script>
+    {/if}
   {/content}
 {/include}
